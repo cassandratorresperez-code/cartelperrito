@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La mirada de la espera</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       CAPA 0 — FONDO  (z-index: 0)
+  ══════════════════════════════════════════════════════ -->
+  <div id="layer-fondo">
+    <img id="fondo-sad"   src="img/bg_sad.png"   class="fondo activo" alt="">
+    <img id="fondo-happy" src="img/bg_happy.png" class="fondo"        alt="">
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       CAPA 1 — PERRO  (z-index: 1)
+       Posición: junto a pared izquierda, frente a la mesa.
+       ↓ Ajusta bottom / left / width en style.css → #perro-wrap
+  ══════════════════════════════════════════════════════ -->
+  <div id="layer-perro">
+    <div id="perro-wrap">
+      <div id="perro-spacer"></div>
+      <video id="v-idle"   src="videos/idle.mov"      loop muted playsinline></video>
+      <video id="v-detect" src="videos/detect.mov"         muted playsinline></video>
+      <video id="v-meet"   src="videos/meet.mov"      loop muted playsinline></video>
+      <video id="v-leave"  src="videos/leave.mov"          muted playsinline></video>
+      <video id="v-ears"   src="videos/pet_ears.mov"       muted playsinline></video>
+      <video id="v-nose"   src="videos/pet_nose.mov"       muted playsinline></video>
+      <video id="v-belly"  src="videos/pet_belly.mov"      muted playsinline></video>
+      <video id="v-ball"   src="videos/pet_ball.mov"       muted playsinline></video>
+      <video id="v-chase"  src="videos/chase.mov"          muted playsinline></video>
+      <video id="v-voice"  src="videos/voice_1.mov"        muted playsinline></video>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       CAPA 2 — UI / INTERACCIONES  (z-index: 2)
+  ══════════════════════════════════════════════════════ -->
+  <div id="layer-ui">
+
+    <!-- Botones de interacción — visibles solo en "meet" -->
+    <div id="panel-botones">
+      <p id="panel-titulo">¿Qué le haces?</p>
+      <button class="btn" data-accion="ears">🐾 Acariciar orejas</button>
+      <button class="btn" data-accion="nose">🐽 Tocar nariz</button>
+      <button class="btn" data-accion="belly">🤗 Rascar panza</button>
+      <button class="btn" data-accion="ball">🎾 Lanzar pelota</button>
+      <button class="btn" data-accion="voice">🗣 Hablarle bonito</button>
+    </div>
+
+    <!-- Prompt de voz — aparece al seleccionar "voice" -->
+    <div id="prompt-voz">
+      <p class="prompt-label">Di en voz alta:</p>
+      <p id="prompt-frase">"lindo perrito" · "buen perrito"</p>
+      <div id="mic-barra"><div id="mic-nivel"></div></div>
+      <p id="mic-status">🎙 Escuchando…</p>
+    </div>
+
+    <!-- Burbuja de feedback contextual -->
+    <div id="burbuja"></div>
+
+    <!-- Título del cartel -->
+    <p id="titulo-cartel">Tu ausencia hace ruido en su silencio.</p>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       CAPA 3 — EFECTOS VISUALES  (z-index: 3)
+       Canvas para corazones, destellos, etc.
+  ══════════════════════════════════════════════════════ -->
+  <canvas id="layer-efectos"></canvas>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANTALLA DE INICIO
+  ══════════════════════════════════════════════════════ -->
+  <div id="pantalla-inicio">
+    <div id="inicio-card">
+      <h1>La mirada de la espera</h1>
+      <p class="inicio-sub">Una instalación interactiva</p>
+      <button id="btn-iniciar">Comenzar experiencia</button>
+      <small>Se activará la cámara y el micrófono</small>
+    </div>
+  </div>
+
+  <!-- DEBUG — pon display:none en #debug en style.css para producción -->
+  <div id="debug">
+    estado: <b id="dbg-estado">—</b> |
+    bloq: <b id="dbg-bloq">no</b> |
+    cam: <b id="dbg-cam">—</b> |
+    vol: <b id="dbg-vol">—</b> |
+    voz: <b id="dbg-voz" style="max-width:200px;overflow:hidden;display:inline-block;vertical-align:bottom">—</b>
+  </div>
+
+  <!-- Scripts en orden de dependencia -->
+  <script src="js/state.js"></script>
+  <script src="js/graphics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

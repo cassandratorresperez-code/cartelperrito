@@ -1,0 +1,433 @@
+/* ═══════════════════════════════════════════════════════════════
+   style.css — La mirada de la espera
+   Estructura de capas:
+     #layer-fondo   → z-index: 0  (fondos)
+     #layer-perro   → z-index: 1  (videos del perro)
+     #layer-ui      → z-index: 2  (botones, textos)
+     #layer-efectos → z-index: 3  (canvas de partículas)
+     #pantalla-inicio → z-index: 10
+     #debug           → z-index: 20
+═══════════════════════════════════════════════════════════════ */
+
+/* ─── RESET ─── */
+*, *::before, *::after {
+  margin: 0; padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  background: #0e0805;
+  font-family: 'Georgia', serif;
+}
+
+/* ═══════════════════════════════════════════
+   CAPA 0 — FONDOS
+═══════════════════════════════════════════ */
+#layer-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.fondo.activo {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════
+   CAPA 1 — PERRO
+═══════════════════════════════════════════ */
+#layer-perro {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/*
+  ┌─────────────────────────────────────────────────────┐
+  │  POSICIÓN DEL PERRO — ajusta estas 3 propiedades    │
+  │  según cómo se vea en tu fondo específico:           │
+  │                                                      │
+  │  bottom → sube/baja el perro desde el piso           │
+  │  left   → posición horizontal (junto a pared izq)    │
+  │  width  → tamaño (25% del viewport es el objetivo)   │
+  └─────────────────────────────────────────────────────┘
+*/
+#perro-wrap {
+  position: absolute;
+  bottom: 5%;      /* ← AJUSTA si el perro no toca el piso */
+  left: 5%;        /* ← AJUSTA para pegar a la pared izq   */
+  width: 25vw;     /* ← 25% de la pantalla como pediste     */
+  max-width: 380px;
+  min-width: 160px;
+  z-index: 1;
+}
+
+/* Spacer que le da altura al contenedor (relación aprox del video) */
+#perro-spacer {
+  display: block;
+  width: 100%;
+  padding-top: 115%; /* ajusta si tus videos son más cuadrados o alargados */
+}
+
+/* Todos los videos apilados — solo .activo es visible */
+#perro-wrap video {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  display: block;
+}
+
+#perro-wrap video.activo {
+  opacity: 1;
+}
+
+/* Estado "detect/chase" — el video se agranda para simular que se acerca */
+#perro-wrap.acercandose {
+  animation: acercarse 1.8s ease-out forwards;
+}
+
+@keyframes acercarse {
+  from { transform: scale(1);   opacity: 1; }
+  to   { transform: scale(1.35); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════
+   CAPA 2 — UI / INTERACCIONES
+═══════════════════════════════════════════ */
+#layer-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none; /* los hijos que necesiten clicks tienen pointer-events: auto */
+}
+
+/* ─── PANEL DE BOTONES ─── */
+#panel-botones {
+  position: absolute;
+  bottom: 4%;
+  right: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1vh, 10px);
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#panel-botones.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+#panel-titulo {
+  color: rgba(255, 220, 170, 0.6);
+  font-size: clamp(0.6rem, 0.9vw, 0.78rem);
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-align: right;
+  margin-bottom: 2px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+
+.btn {
+  background: rgba(20, 10, 4, 0.75);
+  border: 1px solid rgba(255, 195, 120, 0.3);
+  color: rgba(255, 228, 185, 0.92);
+  font-family: 'Georgia', serif;
+  font-size: clamp(0.65rem, 1vw, 0.85rem);
+  font-style: italic;
+  padding: clamp(6px, 1vh, 10px) clamp(12px, 1.5vw, 20px);
+  border-radius: 22px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  backdrop-filter: blur(5px);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  pointer-events: auto;
+}
+
+.btn:hover {
+  background: rgba(80, 38, 10, 0.88);
+  border-color: rgba(255, 195, 120, 0.7);
+  transform: translateX(-4px);
+  box-shadow: 0 2px 14px rgba(0,0,0,0.5);
+}
+
+.btn:active,
+.btn.activo {
+  transform: scale(0.96);
+  background: rgba(120, 60, 15, 0.95);
+  border-color: rgba(255, 210, 130, 0.9);
+}
+
+.btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+  transform: none;
+}
+
+/* ─── PROMPT DE VOZ ─── */
+#prompt-voz {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(12, 6, 2, 0.82);
+  border: 1px solid rgba(255, 195, 120, 0.25);
+  border-radius: 18px;
+  padding: clamp(18px, 3vh, 32px) clamp(24px, 4vw, 48px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  backdrop-filter: blur(8px);
+  min-width: 260px;
+}
+
+#prompt-voz.visible {
+  opacity: 1;
+}
+
+.prompt-label {
+  color: rgba(255, 210, 160, 0.65);
+  font-size: clamp(0.65rem, 0.9vw, 0.78rem);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+#prompt-frase {
+  color: rgba(255, 235, 200, 0.95);
+  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* Barra de nivel de micrófono */
+#mic-barra {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+#mic-nivel {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e8a050, #f5d080);
+  border-radius: 2px;
+  transition: width 0.08s linear;
+}
+
+#mic-status {
+  color: rgba(255, 200, 150, 0.7);
+  font-size: clamp(0.6rem, 0.85vw, 0.75rem);
+  letter-spacing: 0.08em;
+}
+
+/* ─── BURBUJA DE FEEDBACK ─── */
+#burbuja {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 6, 2, 0.72);
+  border: 1px solid rgba(255, 195, 120, 0.22);
+  color: rgba(255, 232, 195, 0.92);
+  font-size: clamp(0.68rem, 1vw, 0.88rem);
+  font-style: italic;
+  padding: 10px 22px;
+  border-radius: 24px;
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  backdrop-filter: blur(4px);
+  z-index: 2;
+}
+
+#burbuja.visible {
+  opacity: 1;
+}
+
+/* ─── TÍTULO DEL CARTEL ─── */
+#titulo-cartel {
+  position: absolute;
+  bottom: 2%;
+  left: 0; right: 0;
+  text-align: center;
+  color: rgba(255, 232, 195, 0.65);
+  font-size: clamp(0.6rem, 0.9vw, 0.82rem);
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.95);
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+/* ═══════════════════════════════════════════
+   CAPA 3 — CANVAS DE EFECTOS
+═══════════════════════════════════════════ */
+#layer-efectos {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* ═══════════════════════════════════════════
+   PANTALLA DE INICIO
+═══════════════════════════════════════════ */
+#pantalla-inicio {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.68);
+  transition: opacity 0.9s ease;
+}
+
+#inicio-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+#inicio-card h1 {
+  color: rgba(255, 232, 195, 0.9);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-style: italic;
+  font-weight: normal;
+  text-shadow: 0 2px 20px rgba(0,0,0,1);
+  letter-spacing: 0.05em;
+}
+
+.inicio-sub {
+  color: rgba(255, 200, 150, 0.55);
+  font-size: clamp(0.7rem, 1.1vw, 0.9rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#btn-iniciar {
+  margin-top: 10px;
+  background: rgba(255, 195, 120, 0.12);
+  border: 1px solid rgba(255, 195, 120, 0.45);
+  color: rgba(255, 230, 185, 0.92);
+  font-family: 'Georgia', serif;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  font-style: italic;
+  padding: 12px 34px;
+  border-radius: 30px;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: background 0.25s, border-color 0.25s, transform 0.15s;
+}
+
+#btn-iniciar:hover {
+  background: rgba(255, 195, 120, 0.22);
+  border-color: rgba(255, 195, 120, 0.75);
+  transform: scale(1.03);
+}
+
+#inicio-card small {
+  color: rgba(255, 195, 120, 0.3);
+  font-size: clamp(0.55rem, 0.8vw, 0.68rem);
+  letter-spacing: 0.1em;
+}
+
+/* ═══════════════════════════════════════════
+   DEBUG — pon display:none cuando esté listo
+═══════════════════════════════════════════ */
+#debug {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: rgba(0,0,0,0.75);
+  color: #6f6;
+  font-family: monospace;
+  font-size: 10px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  z-index: 20;
+  line-height: 1.9;
+  pointer-events: none;
+  /* display: none; */ /* ← descomentar en producción */
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #perro-wrap {
+    width: 38vw;
+    bottom: 3%;
+    left: 3%;
+  }
+
+  #panel-botones {
+    bottom: 2%;
+    right: 2%;
+    gap: 4px;
+  }
+
+  .btn {
+    font-size: 0.7rem;
+    padding: 7px 13px;
+  }
+
+  #prompt-voz {
+    min-width: 220px;
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  #perro-wrap {
+    width: 50vw;
+    left: 0;
+    bottom: 2%;
+  }
+
+  #panel-botones {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    bottom: 1%;
+    right: 1%;
+    max-width: 95vw;
+  }
+
+  .btn {
+    font-size: 0.65rem;
+    padding: 6px 10px;
+  }
+}
